@@ -1,0 +1,317 @@
+{# Plantilla Jinja2 para generar documento E.E.M. en Markdown #}
+{{ organizacion | upper }}
+{{ lugar | upper }}
+{{ fecha }}
+
+**ESTUDIO DE ESTADO MAYOR No {{ numero_estudio }}**
+
+**CALIFICACIÓN:** {{ calificacion }}
+
+---
+
+**REFERENCIAS:**
+
+{% if referencias %}
+{% for ref in referencias %}
+{{ loop.index }}. {{ ref }}
+{% endfor %}
+{% else %}
+Ninguna
+{% endif %}
+
+---
+
+## A. PROBLEMA
+
+### 1. Efectos Adversos
+
+{{ problema.efectos_adversos }}
+
+### 2. Causas
+
+{{ problema.causas }}
+
+### 3. Enunciado del Problema
+
+**{{ problema.enunciado_problema }}**
+
+---
+
+## B. FACTORES RELACIONADOS CON EL PROBLEMA
+
+### 1. Criterios
+
+#### a. Criterios Críticos
+
+{% if factores.criterios_criticos %}
+{% for criterio in factores.criterios_criticos %}
+{{ loop.index }}. {{ criterio.texto }}
+{% if criterio.justificacion %}
+   - *Justificación:* {{ criterio.justificacion }}
+{% endif %}
+{% endfor %}
+{% else %}
+Ninguno definido.
+{% endif %}
+
+#### b. Criterios Deseables
+
+{% if factores.criterios_deseables %}
+{% for criterio in factores.criterios_deseables %}
+{{ loop.index }}. {{ criterio.texto }}
+{% if criterio.justificacion %}
+   - *Justificación:* {{ criterio.justificacion }}
+{% endif %}
+{% endfor %}
+{% else %}
+Ninguno definido.
+{% endif %}
+
+### 2. Hechos
+
+{% if factores.hechos %}
+{% for hecho in factores.hechos %}
+{{ loop.index }}. {{ hecho.texto }}
+{% if hecho.fuente %}
+   - *Fuente:* {{ hecho.fuente }}
+{% endif %}
+{% if hecho.verificado %}
+   - *Estado:* Verificado ✓
+{% endif %}
+{% endfor %}
+{% else %}
+Ninguno definido.
+{% endif %}
+
+### 3. Hipótesis
+
+{% if factores.hipotesis %}
+{% for hipotesis in factores.hipotesis %}
+{{ loop.index }}. {{ hipotesis.texto }}
+{% if hipotesis.impacto_si_falla %}
+   - *Impacto si falla:* {{ hipotesis.impacto_si_falla }}
+{% endif %}
+{% if hipotesis.fue_confirmada is not none %}
+   - *Estado:* {% if hipotesis.fue_confirmada %}Confirmada ✓{% else %}No confirmada ⚠{% endif %}
+{% endif %}
+{% endfor %}
+{% else %}
+Ninguna definida.
+{% endif %}
+
+### 4. Definiciones
+
+{% if factores.definiciones %}
+{% for definicion in factores.definiciones %}
+{{ loop.index }}. **{{ definicion.termino }}**: {{ definicion.definicion }}
+{% if definicion.fuente %}
+   - *Fuente:* {{ definicion.fuente }}
+{% endif %}
+{% endfor %}
+{% else %}
+Ninguna definida.
+{% endif %}
+
+---
+
+## C. DISCUSIÓN
+
+### 1. Posibles Soluciones
+
+{% if soluciones %}
+{% for solucion in soluciones %}
+{% if not solucion.descartada %}
+
+#### Solución {{ loop.index }}{% if solucion.es_combinada %} (Combinada){% endif %}
+
+{{ solucion.descripcion }}
+
+- **QUÉ:** {{ solucion.que }}
+- **DÓNDE:** {{ solucion.donde }}
+- **CUÁNDO:** {{ solucion.cuando }}
+
+{% endif %}
+{% endfor %}
+{% else %}
+No se han generado soluciones.
+{% endif %}
+
+### 2. Análisis AFA (Adecuabilidad, Factibilidad, Aceptabilidad)
+
+{% if analisis_afa %}
+{% for analisis in analisis_afa %}
+
+#### Análisis AFA - Solución {{ analisis.solucion_id }}
+
+##### Adecuabilidad: {{ analisis.adecuabilidad_grado.value }}
+
+- **Afinidad:** {{ analisis.adecuabilidad_detalle.afinidad }}
+- **Integridad:** {{ analisis.adecuabilidad_detalle.integridad }}
+- **Ámbito:** {{ analisis.adecuabilidad_detalle.ambito }}
+- **Oportunidad:** {{ analisis.adecuabilidad_detalle.oportunidad }}
+
+*Justificación:* {{ analisis.adecuabilidad_justificacion }}
+
+##### Factibilidad: {{ analisis.factibilidad_grado.value }}
+
+- **Disponibilidad:** {{ analisis.factibilidad_detalle.disponibilidad }}
+- **Calidad:** {{ analisis.factibilidad_detalle.calidad }}
+- **Ambiente:** {{ analisis.factibilidad_detalle.ambiente }}
+
+*Justificación:* {{ analisis.factibilidad_justificacion }}
+
+##### Aceptabilidad: {{ analisis.aceptabilidad_grado.value }}
+
+- **Costo:** {{ analisis.aceptabilidad_detalle.costo }}
+- **Beneficio:** {{ analisis.aceptabilidad_detalle.beneficio }}
+- **Riesgo:** {{ analisis.aceptabilidad_detalle.riesgo }}
+- **Efectos con éxito:** {{ analisis.aceptabilidad_detalle.efectos_con_exito }}
+- **Efectos sin éxito:** {{ analisis.aceptabilidad_detalle.efectos_sin_exito }}
+
+*Justificación:* {{ analisis.aceptabilidad_justificacion }}
+
+##### Cumplimiento de Criterios Críticos
+
+{% if analisis.cumple_criterios_criticos %}
+✓ Cumple con todos los criterios críticos.
+{% else %}
+⚠ **NO cumple** con los siguientes criterios críticos:
+{% for criterio in analisis.criterios_criticos_incumplidos %}
+- {{ criterio }}
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+{% else %}
+No se ha realizado análisis AFA.
+{% endif %}
+
+### 3. Ventajas y Desventajas
+
+{% if ventajas_desventajas %}
+{% for vd in ventajas_desventajas %}
+
+#### Solución {{ vd.solucion_id }}
+
+**Ventajas:**
+
+{% for ventaja in vd.ventajas %}
+- {{ ventaja }}
+{% endfor %}
+
+**Desventajas:**
+
+{% for desventaja in vd.desventajas %}
+- {{ desventaja }}
+{% endfor %}
+
+{% endfor %}
+{% else %}
+No se han identificado ventajas y desventajas.
+{% endif %}
+
+### 4. Consideraciones
+
+{% if consideraciones %}
+
+{{ consideraciones.comparacion_sintetica }}
+
+**Orden de preferencia:**
+
+{% for solucion_id in consideraciones.soluciones_recomendadas_orden %}
+{{ loop.index }}. Solución {{ solucion_id }}
+{% endfor %}
+
+*Justificación:* {{ consideraciones.justificacion_orden }}
+
+{% if consideraciones.soluciones_combinadas_analizadas %}
+
+**Soluciones Combinadas Analizadas:**
+
+{% for combinada in consideraciones.soluciones_combinadas_analizadas %}
+- {{ combinada.descripcion }}
+{% endfor %}
+
+{% endif %}
+
+{% else %}
+No se han elaborado consideraciones.
+{% endif %}
+
+---
+
+## D. CONCLUSIÓN
+
+{% if conclusion %}
+
+{{ conclusion.texto_conclusion }}
+
+{% if conclusion.soluciones_alternas_ids %}
+
+**Soluciones Alternas:**
+
+{% if conclusion.condiciones_soluciones_alternas %}
+{{ conclusion.condiciones_soluciones_alternas }}
+{% endif %}
+
+{% for sol_id in conclusion.soluciones_alternas_ids %}
+- Solución {{ sol_id }}
+{% endfor %}
+
+{% endif %}
+
+{% else %}
+No se ha elaborado conclusión.
+{% endif %}
+
+---
+
+## E. ACCIONES RECOMENDADAS
+
+{% if acciones_recomendadas %}
+
+{% for accion in acciones_recomendadas.acciones %}
+{{ accion.orden }}. **{{ accion.destinatario }}:** {{ accion.texto }}
+{% if accion.referencia_anexo %}
+   - *Referencia:* {{ accion.referencia_anexo }}
+{% endif %}
+{% endfor %}
+
+{% if acciones_recomendadas.acciones_alternas %}
+
+### Acciones Alternas (si se activan soluciones alternas)
+
+{% for accion in acciones_recomendadas.acciones_alternas %}
+{{ loop.index }}. **{{ accion.destinatario }}:** {{ accion.texto }}
+{% if accion.referencia_anexo %}
+   - *Referencia:* {{ accion.referencia_anexo }}
+{% endif %}
+{% endfor %}
+
+{% endif %}
+
+{% else %}
+No se han definido acciones recomendadas.
+{% endif %}
+
+---
+
+## ANEXOS
+
+{% if anexos %}
+{% for anexo in anexos %}
+{{ loop.index }}. {{ anexo }}
+{% endfor %}
+{% else %}
+Ninguno
+{% endif %}
+
+---
+
+**Elaborado por:** {{ autor if autor else "Estado Mayor" }}
+
+**Fecha de elaboración:** {{ fecha }}
+
+---
+
+*Documento generado automáticamente por EEM-IA v1.0.0*

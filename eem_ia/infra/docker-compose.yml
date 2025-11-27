@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # ============================================================================
+  # API EEM-IA
+  # ============================================================================
+  eem-api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    container_name: eem-ia-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./eem_ia.db
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=llama2
+    volumes:
+      - ../:/app
+      - eem-data:/app/data
+    depends_on:
+      - ollama
+    restart: unless-stopped
+    networks:
+      - eem-network
+
+  # ============================================================================
+  # Ollama (LLM local)
+  # ============================================================================
+  ollama:
+    image: ollama/ollama:latest
+    container_name: eem-ia-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+    networks:
+      - eem-network
+    # Descomentar si tienes GPU NVIDIA
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # ============================================================================
+  # PostgreSQL (opcional, para producción)
+  # ============================================================================
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: eem-ia-postgres
+  #   environment:
+  #     POSTGRES_DB: eem_ia
+  #     POSTGRES_USER: eem_user
+  #     POSTGRES_PASSWORD: eem_password
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres-data:/var/lib/postgresql/data
+  #   restart: unless-stopped
+  #   networks:
+  #     - eem-network
+
+volumes:
+  eem-data:
+    driver: local
+  ollama-data:
+    driver: local
+  # postgres-data:
+  #   driver: local
+
+networks:
+  eem-network:
+    driver: bridge
